@@ -8,16 +8,14 @@ using UnityEngine.UI;
 public class GameHUDManager : MonoBehaviour
 {
     public static GameHUDManager Instance { get; private set; }
-
-    // Propiedad alias para compatibilidad
     public static GameHUDManager Instancia => Instance;
 
     [Header("Textos del Canvas")]
     [SerializeField] private TextMeshProUGUI oroText;
     [SerializeField] private TextMeshProUGUI hierbaText;
     [SerializeField] private TextMeshProUGUI sabiduriaText;
-    [SerializeField] private TextMeshProUGUI puntosText; // Score del jugador durante la partida
-    [SerializeField] private TextMeshProUGUI nivelText;  // Nuevo: Rango (Novato, Caballero, Guerrero)
+    [SerializeField] private TextMeshProUGUI puntosText;
+    [SerializeField] private TextMeshProUGUI nivelText;
 
     [Header("UI de Vida del Player")]
     [SerializeField] private TextMeshProUGUI vidaText;
@@ -37,10 +35,10 @@ public class GameHUDManager : MonoBehaviour
 
     private void Awake()
     {
+        // El HUD de la escena actual siempre toma el control como Singleton principal
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
-            return;
+            Debug.LogWarning("[GameHUDManager] Reemplazando instancia previa de GameHUDManager.");
         }
         Instance = this;
 
@@ -49,11 +47,13 @@ public class GameHUDManager : MonoBehaviour
 
         if (botonVolverGameOver != null)
         {
+            botonVolverGameOver.onClick.RemoveListener(VolverAlMenuPrincipal);
             botonVolverGameOver.onClick.AddListener(VolverAlMenuPrincipal);
         }
 
         if (botonVolverVictoria != null)
         {
+            botonVolverVictoria.onClick.RemoveListener(VolverAlMenuPrincipal);
             botonVolverVictoria.onClick.AddListener(VolverAlMenuPrincipal);
         }
     }
@@ -126,7 +126,6 @@ public class GameHUDManager : MonoBehaviour
         if (sabiduriaText != null) sabiduriaText.text = jugadorLocalStats.sabiduria.Value.ToString();
         if (puntosText != null) puntosText.text = jugadorLocalStats.puntuacion.Value.ToString();
 
-        // Actualizar el texto del Nivel / Rango
         if (nivelText != null)
         {
             nivelText.text = jugadorLocalStats.GetNombreNivel();
@@ -151,26 +150,71 @@ public class GameHUDManager : MonoBehaviour
 
     public void MostrarGameOver()
     {
-        if (panelGameOver != null)
+        Debug.Log("[GameHUDManager] Ejecutando MostrarGameOver()");
+        if (panelGameOver == null)
         {
-            if (jugadorLocalStats != null && puntuacionGameOverText != null)
-            {
-                puntuacionGameOverText.text = $"Puntuación Final: {jugadorLocalStats.GetPuntuacion()} ({jugadorLocalStats.GetNombreNivel()})";
-            }
-            panelGameOver.SetActive(true);
+            Debug.LogError("[GameHUDManager] ERROR: panelGameOver es NULL en el Inspector.");
+            return;
         }
+
+        if (vidaText != null && jugadorLocalStats != null)
+            vidaText.text = $"0 / {jugadorLocalStats.GetVidaMaxima()}";
+
+        if (vidaSlider != null)
+            vidaSlider.value = 0;
+
+        if (jugadorLocalStats != null && puntuacionGameOverText != null)
+        {
+            puntuacionGameOverText.text = $"Puntuación Final: {jugadorLocalStats.GetPuntuacion()} ({jugadorLocalStats.GetNombreNivel()})";
+        }
+
+        ActivarConPadres(panelGameOver);
+        LiberarCursor();
     }
 
     public void MostrarPantallaVictoria()
     {
-        if (panelVictoria != null)
+        Debug.Log("[GameHUDManager] Ejecutando MostrarPantallaVictoria()");
+        if (panelVictoria == null)
         {
-            if (jugadorLocalStats != null && puntuacionVictoriaText != null)
-            {
-                puntuacionVictoriaText.text = $"Puntuación Final: {jugadorLocalStats.GetPuntuacion()} ({jugadorLocalStats.GetNombreNivel()})";
-            }
-            panelVictoria.SetActive(true);
+            Debug.LogError("[GameHUDManager] ERROR: panelVictoria es NULL en el Inspector.");
+            return;
         }
+
+        if (puntuacionVictoriaText != null)
+        {
+            if (jugadorLocalStats != null)
+            {
+                puntuacionVictoriaText.text = $"¡MISION CUMPLIDA!\nPuntuación Final: {jugadorLocalStats.GetPuntuacion()} ({jugadorLocalStats.GetNombreNivel()})";
+            }
+            else
+            {
+                puntuacionVictoriaText.text = "¡GANASTE!";
+            }
+        }
+
+        ActivarConPadres(panelVictoria);
+        LiberarCursor();
+        Debug.Log($"[GameHUDManager] panelVictoria activo en jerarquía: {panelVictoria.activeInHierarchy}");
+    }
+
+    private void ActivarConPadres(GameObject objetivo)
+    {
+        Transform actual = objetivo.transform;
+        while (actual != null)
+        {
+            if (!actual.gameObject.activeSelf)
+            {
+                actual.gameObject.SetActive(true);
+            }
+            actual = actual.parent;
+        }
+    }
+
+    private void LiberarCursor()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 
     public void VolverAlMenuPrincipal()

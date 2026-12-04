@@ -1,6 +1,7 @@
 ﻿using System;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerStats : NetworkBehaviour
 {
@@ -15,7 +16,10 @@ public class PlayerStats : NetworkBehaviour
     public NetworkVariable<int> sabiduria = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<int> puntuacion = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<int> danioMeleeJugador = new NetworkVariable<int>(10, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-
+    
+    [Header("Debug / Pruebas")]
+    public NetworkVariable<bool> modoDios = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    
     [Header("Bonificaciones de Vida al Subir de Rango")]
     [SerializeField] private int bonoVidaCaballero = 50; // Pasa de 100 a 150 HP
     [SerializeField] private int bonoVidaGuerrero = 100; // Pasa de 150 a 250 HP
@@ -137,6 +141,19 @@ public class PlayerStats : NetworkBehaviour
 
     private void Update()
     {
+        // Combinación secreta para pruebas (solo el dueño de este jugador)
+        if (IsOwner && Keyboard.current != null)
+        {
+            bool ctrlPresionado = Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed;
+            bool shiftPresionado = Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed;
+
+            // Combinación: Ctrl + Shift + G
+            if (ctrlPresionado && shiftPresionado && Keyboard.current.gKey.wasPressedThisFrame)
+            {
+                AlternarModoDiosServerRpc();
+            }
+        }
+
         if (!IsServer || estaMuerto) return;
 
         if (puntosVida.Value > 0)
@@ -148,6 +165,20 @@ public class PlayerStats : NetworkBehaviour
                 temporizadorPuntos = 0f;
             }
         }
+    }
+
+    [ServerRpc]
+    private void AlternarModoDiosServerRpc()
+    {
+        modoDios.Value = !modoDios.Value;
+
+        // Si se activa, también restaura toda la vida actual al máximo
+        if (modoDios.Value)
+        {
+            puntosVida.Value = puntosVidaMax.Value;
+        }
+
+        Debug.Log($"[DEBUG] Modo Dios {(modoDios.Value ? "ACTIVADO" : "DESACTIVADO")} para {gameObject.name}");
     }
 
     // --- Métodos Getters y Progresión de Nivel ---
@@ -182,7 +213,8 @@ public class PlayerStats : NetworkBehaviour
     // --- Métodos de Daño y Puntos ---
     public void RecibirDanio(int danio)
     {
-        if (!IsServer || estaMuerto) return;
+        // Si no es el servidor, ya murió, o tiene el Modo Dios activo, ignora el daño
+        if (!IsServer || estaMuerto || modoDios.Value) return;
 
         puntosVida.Value = Mathf.Max(0, puntosVida.Value - danio);
 
@@ -284,4 +316,5 @@ public class PlayerStats : NetworkBehaviour
             }
         }
     }
+
 }

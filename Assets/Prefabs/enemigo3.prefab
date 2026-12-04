@@ -1687,12 +1687,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::enemy
   ShowTopMostFoldoutHeaderGroup: 1
   enemigosData: {fileID: 11400000, guid: 5b16f4922ae21bc42a07a141598d80c8, type: 2}
+  esBoss: 1
   vidaMaxima: 1000
   vidaActual:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 1000
+  duracionCaida: 0.4
+  tiempoEnElSueloAntesDespawn: 0.8
   prefabProyectil: {fileID: 5314047251481029667, guid: fc525216c841d524d9d1e9b4e855fb3d, type: 3}
   puntoDisparo: {fileID: 3569596090574020835}
   senalVisualGolpe: {fileID: 7336399496315490860}
