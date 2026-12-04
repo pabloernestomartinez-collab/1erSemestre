@@ -113265,10 +113265,6 @@ PrefabInstance:
       propertyPath: 'Waypoints.Array.data[4]'
       value: 
       objectReference: {fileID: 562910009}
-    - target: {fileID: 5189758889424984543, guid: cfbbc44abfc59b4468a6ff55b184bddc, type: 3}
-      propertyPath: esBoss
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 6805843399998783214, guid: cfbbc44abfc59b4468a6ff55b184bddc, type: 3}
       propertyPath: GlobalObjectIdHash
       value: 1264427288
@@ -117003,7 +116999,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -290, y: 133.1}
+  m_AnchoredPosition: {x: -290, y: 149.8}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1694825097
@@ -142934,6 +142930,7 @@ MonoBehaviour:
   nivelText: {fileID: 1694825097}
   vidaText: {fileID: 1155262435}
   vidaSlider: {fileID: 455093440}
+  cartelModoDios: {fileID: 0}
   panelGameOver: {fileID: 1666046803}
   puntuacionGameOverText: {fileID: 902536978}
   botonVolverGameOver: {fileID: 929538533}

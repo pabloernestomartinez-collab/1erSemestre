@@ -21,6 +21,9 @@ public class GameHUDManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI vidaText;
     [SerializeField] private Slider vidaSlider;
 
+    [Header("UI de Debug / Modo Dios")]
+    [SerializeField] private GameObject cartelModoDios; // Arrastra aquí el objeto 'CartelModoDios'
+
     [Header("UI de Game Over (Derrota)")]
     [SerializeField] private GameObject panelGameOver;
     [SerializeField] private TextMeshProUGUI puntuacionGameOverText;
@@ -35,7 +38,6 @@ public class GameHUDManager : MonoBehaviour
 
     private void Awake()
     {
-        // El HUD de la escena actual siempre toma el control como Singleton principal
         if (Instance != null && Instance != this)
         {
             Debug.LogWarning("[GameHUDManager] Reemplazando instancia previa de GameHUDManager.");
@@ -44,6 +46,7 @@ public class GameHUDManager : MonoBehaviour
 
         if (panelGameOver != null) panelGameOver.SetActive(false);
         if (panelVictoria != null) panelVictoria.SetActive(false);
+        if (cartelModoDios != null) cartelModoDios.SetActive(false);
 
         if (botonVolverGameOver != null)
         {
@@ -98,6 +101,7 @@ public class GameHUDManager : MonoBehaviour
         jugadorLocalStats.puntuacion.OnValueChanged += OnVariableChanged;
         jugadorLocalStats.puntosVida.OnValueChanged += OnVariableChanged;
         jugadorLocalStats.puntosVidaMax.OnValueChanged += OnVariableChanged;
+        jugadorLocalStats.modoDios.OnValueChanged += OnModoDiosChanged;
     }
 
     private void DesuscribirDeNetworkVariables()
@@ -110,9 +114,15 @@ public class GameHUDManager : MonoBehaviour
         jugadorLocalStats.puntuacion.OnValueChanged -= OnVariableChanged;
         jugadorLocalStats.puntosVida.OnValueChanged -= OnVariableChanged;
         jugadorLocalStats.puntosVidaMax.OnValueChanged -= OnVariableChanged;
+        jugadorLocalStats.modoDios.OnValueChanged -= OnModoDiosChanged;
     }
 
     private void OnVariableChanged(int valorAnterior, int valorNuevo)
+    {
+        ActualizarPantallaVisual();
+    }
+
+    private void OnModoDiosChanged(bool valorAnterior, bool valorNuevo)
     {
         ActualizarPantallaVisual();
     }
@@ -131,12 +141,19 @@ public class GameHUDManager : MonoBehaviour
             nivelText.text = jugadorLocalStats.GetNombreNivel();
         }
 
+        // Mostrar u ocultar el cartel de Modo Dios según su estado en red
+        bool esInmortal = jugadorLocalStats.modoDios.Value;
+        if (cartelModoDios != null)
+        {
+            cartelModoDios.SetActive(esInmortal);
+        }
+
         int vidaAct = jugadorLocalStats.GetVidaActual();
         int vidaMax = jugadorLocalStats.GetVidaMaxima();
 
         if (vidaText != null)
         {
-            vidaText.text = $"{vidaAct} / {vidaMax}";
+            vidaText.text = esInmortal ? $"{vidaAct} / {vidaMax} [INMORTAL]" : $"{vidaAct} / {vidaMax}";
         }
 
         if (vidaSlider != null)
@@ -150,12 +167,7 @@ public class GameHUDManager : MonoBehaviour
 
     public void MostrarGameOver()
     {
-        Debug.Log("[GameHUDManager] Ejecutando MostrarGameOver()");
-        if (panelGameOver == null)
-        {
-            Debug.LogError("[GameHUDManager] ERROR: panelGameOver es NULL en el Inspector.");
-            return;
-        }
+        if (panelGameOver == null) return;
 
         if (vidaText != null && jugadorLocalStats != null)
             vidaText.text = $"0 / {jugadorLocalStats.GetVidaMaxima()}";
@@ -174,18 +186,13 @@ public class GameHUDManager : MonoBehaviour
 
     public void MostrarPantallaVictoria()
     {
-        Debug.Log("[GameHUDManager] Ejecutando MostrarPantallaVictoria()");
-        if (panelVictoria == null)
-        {
-            Debug.LogError("[GameHUDManager] ERROR: panelVictoria es NULL en el Inspector.");
-            return;
-        }
+        if (panelVictoria == null) return;
 
         if (puntuacionVictoriaText != null)
         {
             if (jugadorLocalStats != null)
             {
-                puntuacionVictoriaText.text = $"¡MISION CUMPLIDA!\nPuntuación Final: {jugadorLocalStats.GetPuntuacion()} ({jugadorLocalStats.GetNombreNivel()})";
+                puntuacionVictoriaText.text = $"¡GANASTE!\nPuntuación Final: {jugadorLocalStats.GetPuntuacion()} ({jugadorLocalStats.GetNombreNivel()})";
             }
             else
             {
@@ -195,7 +202,6 @@ public class GameHUDManager : MonoBehaviour
 
         ActivarConPadres(panelVictoria);
         LiberarCursor();
-        Debug.Log($"[GameHUDManager] panelVictoria activo en jerarquía: {panelVictoria.activeInHierarchy}");
     }
 
     private void ActivarConPadres(GameObject objetivo)

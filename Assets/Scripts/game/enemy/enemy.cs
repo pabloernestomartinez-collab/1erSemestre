@@ -192,11 +192,6 @@ public class enemy : NetworkBehaviour
             }
         }
 
-        if (esBoss)
-        {
-            NotificarVictoriaClientRpc();
-        }
-
         // Detener NavMeshAgent para liberar la rotación del objeto
         if (agente != null)
         {
@@ -204,19 +199,27 @@ public class enemy : NetworkBehaviour
             agente.enabled = false;
         }
 
-        // Iniciar la secuencia de caída de 90° antes de hacer Despawn
+        // Iniciar la secuencia de caída de 90° antes de mostrar victoria y hacer Despawn
         StartCoroutine(SecuenciaCaidaYDespawnServidor());
     }
 
     private IEnumerator SecuenciaCaidaYDespawnServidor()
     {
-        // Avisar a todos los clientes (incluido el Host) que reproduzcan la caída visual
+        // 1. Avisar a todos los clientes que reproduzcan la caída de 90° del Boss
         EjecutarCaidaMuerteClientRpc();
 
-        // Esperar el tiempo de caída + el tiempo en el suelo
+        // 2. Esperar el tiempo de caída + el tiempo en el suelo para que el jugador lo vea caer
         yield return new WaitForSeconds(duracionCaida + tiempoEnElSueloAntesDespawn);
 
-        // Destruir en la red
+        // 3. Si es el Boss, ahora sí congelar controles y mostrar el cartel de "¡GANASTE!"
+        if (esBoss)
+        {
+            NotificarVictoriaClientRpc();
+            // Pequeña pausa extra de 1 frame/segundo para asegurar que el ClientRpc llegue antes de destruir el NetworkObject
+            yield return new WaitForSeconds(0.15f);
+        }
+
+        // 4. Destruir el cadáver en la red
         if (NetworkObject != null && NetworkObject.IsSpawned)
         {
             NetworkObject.Despawn();
