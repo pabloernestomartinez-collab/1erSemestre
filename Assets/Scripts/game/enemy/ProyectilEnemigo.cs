@@ -7,16 +7,20 @@ public class ProyectilEnemigo : NetworkBehaviour
     private float tiempoDeVida = 4f;
 
     private int danioProyectil;
+    private bool yaImpacto = false; // Candado para evitar doble daño en el mismo frame
 
-    // recibe el daño y el collider del enemigo que lo lanza
+    // Recibe el daño y el collider del enemigo que lo lanza
     public void ConfigurarProyectil(int danio, Collider colliderAtacante)
     {
         danioProyectil = danio;
 
-        // Desactivamos físicamente que el proyectil choque con el propio enemigo que lo creó
+        // Ignorar colisión con todos los colliders del enemigo que disparó
         if (colliderAtacante != null && TryGetComponent<Collider>(out Collider miCollider))
         {
-            Physics.IgnoreCollision(miCollider, colliderAtacante);
+            foreach (Collider colEnemigo in colliderAtacante.GetComponentsInChildren<Collider>())
+            {
+                Physics.IgnoreCollision(miCollider, colEnemigo);
+            }
         }
     }
 
@@ -24,39 +28,50 @@ public class ProyectilEnemigo : NetworkBehaviour
     {
         transform.Translate(Vector3.forward * velocidadProyectil * Time.deltaTime);
 
-        if (!IsServer) return;
+        if (!IsServer || yaImpacto) return;
 
         tiempoDeVida -= Time.deltaTime;
 
-        if (tiempoDeVida <= 0)
+        if (tiempoDeVida <= 0f)
         {
-            GetComponent<NetworkObject>().Despawn();
+            DestruirProyectilEnRed();
         }
     }
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (!IsServer) return;
+        if (!IsServer || yaImpacto) return;
 
         GameObject objetoChocado = collision.gameObject;
 
-        // Si choca con el Jugador, hace daño y se destruye
+        // Si choca con el Jugador (o una parte hija del Jugador), hace daño una sola vez
         if (objetoChocado.CompareTag("Player"))
         {
-            if (objetoChocado.TryGetComponent<PlayerStats>(out PlayerStats stats))
+            yaImpacto = true;
+
+            PlayerStats stats = objetoChocado.GetComponentInParent<PlayerStats>();
+            if (stats != null)
             {
                 stats.RecibirDanio(danioProyectil);
             }
 
-            GetComponent<NetworkObject>().Despawn();
+            DestruirProyectilEnRed();
             return;
         }
 
         if (objetoChocado.CompareTag("solido"))
         {
-            GetComponent<NetworkObject>().Despawn();
+            yaImpacto = true;
+            DestruirProyectilEnRed();
             return;
         }
+    }
 
+    private void DestruirProyectilEnRed()
+    {
+        if (NetworkObject != null && NetworkObject.IsSpawned)
+        {
+            NetworkObject.Despawn();
+        }
     }
 }

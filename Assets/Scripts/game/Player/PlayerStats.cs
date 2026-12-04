@@ -16,6 +16,10 @@ public class PlayerStats : NetworkBehaviour
     public NetworkVariable<int> puntuacion = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<int> danioMeleeJugador = new NetworkVariable<int>(10, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
+    [Header("Bonificaciones de Vida al Subir de Rango")]
+    [SerializeField] private int bonoVidaCaballero = 50; // Pasa de 100 a 150 HP
+    [SerializeField] private int bonoVidaGuerrero = 100; // Pasa de 150 a 250 HP
+
     [Header("Posesión de Armas (Booleanos)")]
     public NetworkVariable<bool> tieneEspada = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<bool> tieneDaga = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -26,35 +30,49 @@ public class PlayerStats : NetworkBehaviour
     public NetworkVariable<int> cantidadDagas = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<int> cantidadHuesos = new NetworkVariable<int>(1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
-    // Temporizador de puntos por segundo
+    // Temporizador de puntos por segundo y control de nivel en el Servidor
     private float temporizadorPuntos = 0f;
     private bool estaMuerto = false;
+    private int rangoAlcanzadoServidor = 1; // 1 = Novato, 2 = Caballero, 3 = Guerrero
 
     // --- Propiedades de Compatibilidad Directa con GameHUDManager ---
     public NetworkVariable<int> vidaActual => puntosVida;
     public NetworkVariable<int> puntos => puntuacion;
 
+    private void NotificarCambioStatsInt(int oldVal, int newVal) => OnStatsChanged?.Invoke();
+    private void NotificarCambioStatsBool(bool oldVal, bool newVal) => OnStatsChanged?.Invoke();
+    [Header("Bonificaciones de Velocidad al Subir de Rango")]
+    [SerializeField] private float multVelocidadCaballero = 1.15f; // +15% más rápido en Caballero
+    [SerializeField] private float multVelocidadGuerrero = 1.30f;  // +30% más rápido en Guerrero
+
+    // Devuelve el multiplicador de velocidad según el rango actual
+    public float GetMultiplicadorVelocidad()
+    {
+        int pts = puntuacion.Value;
+        if (pts >= 200) return multVelocidadGuerrero;
+        if (pts >= 100) return multVelocidadCaballero;
+        return 1f; // Novato (velocidad base normal)
+    }
     public override void OnNetworkSpawn()
     {
-        // Suscripción a eventos de estadísticas generales
-        puntosVida.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
-        puntosVidaMax.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
-        oro.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
-        hierba.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
-        sabiduria.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
-        puntuacion.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
-        danioMeleeJugador.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
+        puntosVida.OnValueChanged += NotificarCambioStatsInt;
+        puntosVidaMax.OnValueChanged += NotificarCambioStatsInt;
+        oro.OnValueChanged += NotificarCambioStatsInt;
+        hierba.OnValueChanged += NotificarCambioStatsInt;
+        sabiduria.OnValueChanged += NotificarCambioStatsInt;
+        puntuacion.OnValueChanged += OnPuntuacionCambiada; // Escuchamos cambios de puntuación
+        danioMeleeJugador.OnValueChanged += NotificarCambioStatsInt;
 
-        // Suscripción a eventos de armas
-        tieneEspada.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
-        tieneDaga.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
-        tieneHueso.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
-        cantidadEspadas.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
-        cantidadDagas.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
-        cantidadHuesos.OnValueChanged += (oldVal, newVal) => OnStatsChanged?.Invoke();
+        tieneEspada.OnValueChanged += NotificarCambioStatsBool;
+        tieneDaga.OnValueChanged += NotificarCambioStatsBool;
+        tieneHueso.OnValueChanged += NotificarCambioStatsBool;
+        cantidadEspadas.OnValueChanged += NotificarCambioStatsInt;
+        cantidadDagas.OnValueChanged += NotificarCambioStatsInt;
+        cantidadHuesos.OnValueChanged += NotificarCambioStatsInt;
 
         if (IsServer)
         {
+            rangoAlcanzadoServidor = 1;
             tieneHueso.Value = true;
             cantidadHuesos.Value = 1;
         }
@@ -70,20 +88,51 @@ public class PlayerStats : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
-        puntosVida.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
-        puntosVidaMax.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
-        oro.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
-        hierba.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
-        sabiduria.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
-        puntuacion.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
-        danioMeleeJugador.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
+        puntosVida.OnValueChanged -= NotificarCambioStatsInt;
+        puntosVidaMax.OnValueChanged -= NotificarCambioStatsInt;
+        oro.OnValueChanged -= NotificarCambioStatsInt;
+        hierba.OnValueChanged -= NotificarCambioStatsInt;
+        sabiduria.OnValueChanged -= NotificarCambioStatsInt;
+        puntuacion.OnValueChanged -= OnPuntuacionCambiada;
+        danioMeleeJugador.OnValueChanged -= NotificarCambioStatsInt;
 
-        tieneEspada.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
-        tieneDaga.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
-        tieneHueso.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
-        cantidadEspadas.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
-        cantidadDagas.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
-        cantidadHuesos.OnValueChanged -= (oldVal, newVal) => OnStatsChanged?.Invoke();
+        tieneEspada.OnValueChanged -= NotificarCambioStatsBool;
+        tieneDaga.OnValueChanged -= NotificarCambioStatsBool;
+        tieneHueso.OnValueChanged -= NotificarCambioStatsBool;
+        cantidadEspadas.OnValueChanged -= NotificarCambioStatsInt;
+        cantidadDagas.OnValueChanged -= NotificarCambioStatsInt;
+        cantidadHuesos.OnValueChanged -= NotificarCambioStatsInt;
+    }
+
+    private void OnPuntuacionCambiada(int oldVal, int newVal)
+    {
+        // En el servidor, verificamos si el jugador subió de rango para aplicar mejoras
+        if (IsServer && !estaMuerto)
+        {
+            VerificarAscensoDeRango(newVal);
+        }
+
+        // Notificar a la UI local
+        OnStatsChanged?.Invoke();
+    }
+
+    private void VerificarAscensoDeRango(int ptsActuales)
+    {
+        // Ascenso a Caballero (100+ pts)
+        if (ptsActuales >= 100 && rangoAlcanzadoServidor < 2)
+        {
+            rangoAlcanzadoServidor = 2;
+            puntosVidaMax.Value += bonoVidaCaballero;
+            puntosVida.Value = puntosVidaMax.Value; // Curación completa al nuevo máximo
+        }
+
+        // Ascenso a Guerrero (200+ pts)
+        if (ptsActuales >= 200 && rangoAlcanzadoServidor < 3)
+        {
+            rangoAlcanzadoServidor = 3;
+            puntosVidaMax.Value += bonoVidaGuerrero;
+            puntosVida.Value = puntosVidaMax.Value; // Curación completa al nuevo máximo
+        }
     }
 
     private void Update()
@@ -101,14 +150,34 @@ public class PlayerStats : NetworkBehaviour
         }
     }
 
-    // --- Métodos Getters ---
+    // --- Métodos Getters y Progresión de Nivel ---
     public int GetVidaActual() => puntosVida.Value;
     public int GetVidaMaxima() => puntosVidaMax.Value;
     public int GetOro() => oro.Value;
     public int GetHierba() => hierba.Value;
     public int GetSabiduria() => sabiduria.Value;
     public int GetPuntuacion() => puntuacion.Value;
-    public int GetDanioMelee() => danioMeleeJugador.Value;
+
+    public string GetNombreNivel()
+    {
+        int pts = puntuacion.Value;
+        if (pts >= 200) return "Guerrero";
+        if (pts >= 100) return "Caballero";
+        return "Novato";
+    }
+
+    public int GetMultiplicadorNivel()
+    {
+        int pts = puntuacion.Value;
+        if (pts >= 200) return 4;
+        if (pts >= 100) return 2;
+        return 1;
+    }
+
+    public int GetDanioMelee()
+    {
+        return danioMeleeJugador.Value * GetMultiplicadorNivel();
+    }
 
     // --- Métodos de Daño y Puntos ---
     public void RecibirDanio(int danio)
@@ -117,7 +186,6 @@ public class PlayerStats : NetworkBehaviour
 
         puntosVida.Value = Mathf.Max(0, puntosVida.Value - danio);
 
-        // Verificación de Muerte
         if (puntosVida.Value <= 0)
         {
             estaMuerto = true;
@@ -128,11 +196,9 @@ public class PlayerStats : NetworkBehaviour
     [ClientRpc]
     private void ProcesarMuerteClientRpc()
     {
-        // Desactivar componentes de movimiento y ataque para congelar al jugador
         if (TryGetComponent<MovimientoPlayer>(out var movimiento)) movimiento.enabled = false;
         if (TryGetComponent<PlayerAttack>(out var ataque)) ataque.enabled = false;
 
-        // Si este personaje pertenece a la pantalla local, mostrar la pantalla de Game Over
         if (IsOwner)
         {
             if (GameHUDManager.Instancia != null)

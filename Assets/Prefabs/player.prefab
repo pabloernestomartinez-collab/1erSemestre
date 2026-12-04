@@ -1191,7 +1191,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2032590903
+  GlobalObjectIdHash: 1103367557
   InScenePlacedSourceGlobalObjectIdHash: 2032590903
   DeferredDespawnTick: 0
   Ownership: 1
@@ -1402,6 +1402,7 @@ MonoBehaviour:
   modeloVisual: {fileID: 0}
   duracionGiro360: 1.5
   girarHaciaLaDerecha: 0
+  trailEspada: {fileID: 6239316998136310531}
   nombreBoolAtaque: IsAttack
   senalVisualGolpe: {fileID: 3727248468159495892}
   duracionSenalVisual: 1.5

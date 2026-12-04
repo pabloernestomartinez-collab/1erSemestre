@@ -13,6 +13,7 @@ public class MovimientoPlayer : NetworkBehaviour
 
     private CharacterController controller;
     private Animator animator;
+    private PlayerStats misStats;
 
     private Vector2 inputMovimiento;
     private float inputRotacion;
@@ -23,6 +24,7 @@ public class MovimientoPlayer : NetworkBehaviour
         // Inicialización segura para Netcode
         controller = GetComponent<CharacterController>();
         animator = GetComponent<Animator>();
+        misStats = GetComponent<PlayerStats>();
 
         // Si por error hay un Rigidbody residual, lo hacemos cinemático
         if (TryGetComponent<Rigidbody>(out Rigidbody rb))
@@ -76,9 +78,13 @@ public class MovimientoPlayer : NetworkBehaviour
 
         velocidadY += gravedad * Time.deltaTime;
 
+        // Obtener el multiplicador según el rango actual (Novato x1, Caballero x1.15, Guerrero x1.30)
+        float multiplicadorRango = (misStats != null) ? misStats.GetMultiplicadorVelocidad() : 1f;
+        float velocidadActual = speed * multiplicadorRango;
+
         // Dirección local según la rotación actual
         Vector3 moveDirection = (transform.forward * inputMovimiento.y + transform.right * inputMovimiento.x);
-        Vector3 desplazamiento = (moveDirection * speed) + (Vector3.up * velocidadY);
+        Vector3 desplazamiento = (moveDirection * velocidadActual) + (Vector3.up * velocidadY);
 
         controller.Move(desplazamiento * Time.deltaTime);
     }

@@ -17,6 +17,7 @@ public class GameHUDManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI hierbaText;
     [SerializeField] private TextMeshProUGUI sabiduriaText;
     [SerializeField] private TextMeshProUGUI puntosText; // Score del jugador durante la partida
+    [SerializeField] private TextMeshProUGUI nivelText;  // Nuevo: Rango (Novato, Caballero, Guerrero)
 
     [Header("UI de Vida del Player")]
     [SerializeField] private TextMeshProUGUI vidaText;
@@ -43,11 +44,9 @@ public class GameHUDManager : MonoBehaviour
         }
         Instance = this;
 
-        // Ocultar paneles de fin de partida al iniciar
         if (panelGameOver != null) panelGameOver.SetActive(false);
         if (panelVictoria != null) panelVictoria.SetActive(false);
 
-        // Asignar los listeners de los botones
         if (botonVolverGameOver != null)
         {
             botonVolverGameOver.onClick.AddListener(VolverAlMenuPrincipal);
@@ -127,6 +126,12 @@ public class GameHUDManager : MonoBehaviour
         if (sabiduriaText != null) sabiduriaText.text = jugadorLocalStats.sabiduria.Value.ToString();
         if (puntosText != null) puntosText.text = jugadorLocalStats.puntuacion.Value.ToString();
 
+        // Actualizar el texto del Nivel / Rango
+        if (nivelText != null)
+        {
+            nivelText.text = jugadorLocalStats.GetNombreNivel();
+        }
+
         int vidaAct = jugadorLocalStats.GetVidaActual();
         int vidaMax = jugadorLocalStats.GetVidaMaxima();
 
@@ -150,7 +155,7 @@ public class GameHUDManager : MonoBehaviour
         {
             if (jugadorLocalStats != null && puntuacionGameOverText != null)
             {
-                puntuacionGameOverText.text = $"Puntuación Final: {jugadorLocalStats.GetPuntuacion()}";
+                puntuacionGameOverText.text = $"Puntuación Final: {jugadorLocalStats.GetPuntuacion()} ({jugadorLocalStats.GetNombreNivel()})";
             }
             panelGameOver.SetActive(true);
         }
@@ -162,7 +167,7 @@ public class GameHUDManager : MonoBehaviour
         {
             if (jugadorLocalStats != null && puntuacionVictoriaText != null)
             {
-                puntuacionVictoriaText.text = $"Puntuación Final: {jugadorLocalStats.GetPuntuacion()}";
+                puntuacionVictoriaText.text = $"Puntuación Final: {jugadorLocalStats.GetPuntuacion()} ({jugadorLocalStats.GetNombreNivel()})";
             }
             panelVictoria.SetActive(true);
         }
@@ -170,13 +175,11 @@ public class GameHUDManager : MonoBehaviour
 
     public void VolverAlMenuPrincipal()
     {
-        // 1. Desconectar de la red de forma limpia
         if (NetworkManager.Singleton != null)
         {
             NetworkManager.Singleton.Shutdown();
         }
 
-        // 2. Cargar la escena del lobby
         SceneManager.LoadScene("lobby");
     }
 
