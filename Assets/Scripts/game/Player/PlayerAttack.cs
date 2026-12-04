@@ -12,9 +12,12 @@ public class PlayerAttack : NetworkBehaviour
     [SerializeField] private Transform puntoAtaque;
 
     [Header("Giro de 360° al Atacar")]
-    [SerializeField] private Transform modeloVisual;          // Opcional: asigna el hijo del modelo 3D (si queda vacío usa el Animator)
+    [SerializeField] private Transform modeloVisual;
     [SerializeField] private float duracionGiro360 = 0.5f;
-    [SerializeField] private bool girarHaciaLaDerecha = true;
+    [SerializeField] private bool girarHaciaLaDerecha = false;
+
+    [Header("Estela de la Espada")]
+    [SerializeField] private TrailRenderer trailEspada; // Arrastra aquí el objeto 'PuntoEstela'
 
     [Header("Parámetro del Animator")]
     [SerializeField] private string nombreBoolAtaque = "IsAttack";
@@ -35,7 +38,6 @@ public class PlayerAttack : NetworkBehaviour
         misStats = GetComponent<PlayerStats>();
         animator = GetComponentInChildren<Animator>();
 
-        // Si no se asignó manualmente en el Inspector, usa el transform del modelo animado
         if (modeloVisual == null && animator != null)
         {
             modeloVisual = animator.transform;
@@ -44,6 +46,12 @@ public class PlayerAttack : NetworkBehaviour
         if (senalVisualGolpe != null)
         {
             senalVisualGolpe.SetActive(false);
+        }
+
+        // Aseguramos que la estela empiece apagada
+        if (trailEspada != null)
+        {
+            trailEspada.emitting = false;
         }
     }
 
@@ -79,13 +87,20 @@ public class PlayerAttack : NetworkBehaviour
         if (corrutinaGiro != null)
         {
             StopCoroutine(corrutinaGiro);
-            modeloVisual.localRotation = Quaternion.identity; // Asegura que vuelva a su frente original
+            modeloVisual.localRotation = Quaternion.identity;
         }
         corrutinaGiro = StartCoroutine(Girar360DuranteAtaque());
     }
 
     private IEnumerator Girar360DuranteAtaque()
     {
+        // Encender la estela de la espada al iniciar el giro
+        if (trailEspada != null)
+        {
+            trailEspada.Clear(); // Limpia rastros residuales anteriores
+            trailEspada.emitting = true;
+        }
+
         float tiempoTranscurrido = 0f;
         float gradosTotales = girarHaciaLaDerecha ? 360f : -360f;
         float velocidadAngular = gradosTotales / duracionGiro360;
@@ -98,15 +113,20 @@ public class PlayerAttack : NetworkBehaviour
                 delta = duracionGiro360 - tiempoTranscurrido;
             }
 
-            // Rota únicamente el modelo hijo en su eje local Y sin afectar la raíz ni la cámara
             modeloVisual.Rotate(Vector3.up, velocidadAngular * delta, Space.Self);
 
             tiempoTranscurrido += Time.deltaTime;
             yield return null;
         }
 
-        // Restaura exactamente la orientación frontal original al terminar la vuelta
         modeloVisual.localRotation = Quaternion.identity;
+
+        // Apagar la emisión de la estela al terminar el ataque
+        if (trailEspada != null)
+        {
+            trailEspada.emitting = false;
+        }
+
         corrutinaGiro = null;
     }
 
@@ -152,7 +172,7 @@ public class PlayerAttack : NetworkBehaviour
         ActivarAnimacionAtaque(activar);
         if (activar)
         {
-            IniciarGiro360();
+            IniciarGiro360(); // Los otros jugadores también verán la estela en red
         }
     }
 

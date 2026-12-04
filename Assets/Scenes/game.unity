@@ -78311,37 +78311,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.11681564, y: 0.09846757, z: 0.04093229}
   m_Center: {x: 0.01063155, y: 0.0064681917, z: 0.005873461}
---- !u!1 &1173208106
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1173208107}
-  m_Layer: 0
-  m_Name: enemigo1
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1173208107
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1173208106}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -581.7282, y: 0, z: -268.31387}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1174369924 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8949342206901631270, guid: ac8c000803c863447ba310bfc3e987f9, type: 3}
@@ -146617,6 +146586,5 @@ SceneRoots:
   - {fileID: 897269404}
   - {fileID: 2105589486}
   - {fileID: 493930839}
-  - {fileID: 1173208107}
   - {fileID: 1466142678}
   - {fileID: 1656246294}
