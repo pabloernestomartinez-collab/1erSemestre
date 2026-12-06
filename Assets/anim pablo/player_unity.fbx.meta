@@ -22,7 +22,7 @@ ModelImporter:
     animationDoRetargetingWarnings: 0
     importAnimatedCustomProperties: 0
     importConstraints: 0
-    animationCompression: 1
+    animationCompression: 3
     animationRotationError: 0.5
     animationPositionError: 0.5
     animationScaleError: 0.5
@@ -83,7 +83,87 @@ ModelImporter:
   humanDescription:
     serializedVersion: 3
     human: []
-    skeleton: []
+    skeleton:
+    - name: player_unity(Clone)
+      parentName: 
+      position: {x: 0, y: 0, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Cube.001
+      parentName: player_unity(Clone)
+      position: {x: 0.07285791, y: 1.3530579, z: -0.07116246}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Rig_Correr
+      parentName: player_unity(Clone)
+      position: {x: 0.07285791, y: 1.3530579, z: -0.07116246}
+      rotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+      scale: {x: 100, y: 100, z: 100}
+    - name: Root
+      parentName: Rig_Correr
+      position: {x: -0.000728579, y: 0, z: -0.005599999}
+      rotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+      scale: {x: 1, y: 0.9999998, z: 0.9999998}
+    - name: Pelvis
+      parentName: Root
+      position: {x: -0, y: -0.0001999998, z: 0}
+      rotation: {x: -0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Spine
+      parentName: Pelvis
+      position: {x: -0, y: 0.0019999999, z: 0}
+      rotation: {x: -0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: Head
+      parentName: Spine
+      position: {x: -0, y: 0.0055, z: 9.3132255e-12}
+      rotation: {x: -0, y: -0, z: -0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    - name: UpperArm.L
+      parentName: Spine
+      position: {x: -0.002, y: 0.0046, z: -1.16415315e-11}
+      rotation: {x: 0.97856516, y: -0.14482895, z: -0.144829, w: -0.021434844}
+      scale: {x: 0.9999997, y: 1, z: 1.0000002}
+    - name: UpperArm.R
+      parentName: Spine
+      position: {x: 0.002, y: 0.0046, z: -1.16415315e-11}
+      rotation: {x: 0.7076303, y: 0.69124854, z: 0.10473041, w: -0.102305695}
+      scale: {x: 0.9999997, y: 1, z: 1.0000002}
+    - name: "Espada - hoja y empu\xF1adura"
+      parentName: UpperArm.R
+      position: {x: -0, y: 0.007940403, z: 5.9604643e-10}
+      rotation: {x: -6.162976e-33, y: -0.0000000074505797, z: -0.000000007450581, w: 1}
+      scale: {x: 1, y: 1, z: 1.0000001}
+    - name: Thigh.L
+      parentName: Pelvis
+      position: {x: -0.0014, y: 0.0017999997, z: 0}
+      rotation: {x: 0.99863386, y: -0.036936138, z: -0.036935825, w: -0.0013661383}
+      scale: {x: 1.0000074, y: 1.0000005, z: 1.0000006}
+    - name: Shin.L
+      parentName: Thigh.L
+      position: {x: -7.4505804e-11, y: 0.0054147947, z: 4.6566128e-12}
+      rotation: {x: -0.00055178604, y: 0.0084286565, z: -0.008410842, w: 0.999929}
+      scale: {x: 0.9999999, y: 1.0000004, z: 1.0000004}
+    - name: Foot.L
+      parentName: Shin.L
+      position: {x: 2.2351741e-10, y: 0.0035057096, z: -9.3132255e-12}
+      rotation: {x: -0.30412406, y: -0.047506705, z: 0.06496211, w: 0.94922686}
+      scale: {x: 0.9999999, y: 1.0000005, z: 1.0000007}
+    - name: Thigh.R
+      parentName: Pelvis
+      position: {x: 0.0014, y: 0.0017999997, z: 0}
+      rotation: {x: 0.99863386, y: 0.036936138, z: 0.036935825, w: -0.0013661383}
+      scale: {x: 1.0000074, y: 1.0000005, z: 1.0000006}
+    - name: Shin.R
+      parentName: Thigh.R
+      position: {x: 7.4505804e-11, y: 0.0054147947, z: 4.6566128e-12}
+      rotation: {x: -0.00055178604, y: -0.0084286565, z: 0.008410842, w: 0.999929}
+      scale: {x: 0.9999999, y: 1.0000004, z: 1.0000004}
+    - name: Foot.R
+      parentName: Shin.R
+      position: {x: -2.2351741e-10, y: 0.0035057096, z: -9.3132255e-12}
+      rotation: {x: -0.30412406, y: 0.047506705, z: -0.06496211, w: 0.94922686}
+      scale: {x: 0.9999999, y: 1.0000005, z: 1.0000007}
     armTwist: 0.5
     foreArmTwist: 0.5
     upperLegTwist: 0.5
@@ -94,13 +174,13 @@ ModelImporter:
     globalScale: 1
     rootMotionBoneName: 
     hasTranslationDoF: 0
-    hasExtraRoot: 0
+    hasExtraRoot: 1
     skeletonHasParents: 1
   lastHumanDescriptionAvatarSource: {instanceID: 0}
   autoGenerateAvatarMappingIfUnspecified: 1
   animationType: 2
   humanoidOversampling: 1
-  avatarSetup: 0
+  avatarSetup: 1
   addHumanoidExtraRootOnlyWhenUsingAvatar: 1
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
