@@ -945,7 +945,6 @@ MonoBehaviour:
   ipInputField: {fileID: 1119740138}
   botonCrearHost: {fileID: 891841213}
   botonVerificarHost: {fileID: 905836562}
-  botonUnirseCliente: {fileID: 528078703}
   botonSalir: {fileID: 236551797}
   jugadoresConectadosText: {fileID: 1824669805}
   estadoLobbyText: {fileID: 1062870366}
@@ -1058,7 +1057,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &528078700
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1086,7 +1085,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 528078699}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
@@ -1124,7 +1123,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 528078699}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
@@ -3725,7 +3724,6 @@ MonoBehaviour:
   ipInputField: {fileID: 0}
   botonCrearHost: {fileID: 0}
   botonVerificarHost: {fileID: 0}
-  botonUnirseCliente: {fileID: 0}
   botonSalir: {fileID: 0}
   jugadoresConectadosText: {fileID: 0}
   estadoLobbyText: {fileID: 0}

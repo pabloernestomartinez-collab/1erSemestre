@@ -1,6 +1,7 @@
 ﻿using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(Animator))]
@@ -21,21 +22,64 @@ public class MovimientoPlayer : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        // Inicialización segura para Netcode
         controller = GetComponent<CharacterController>();
         animator = GetComponent<Animator>();
         misStats = GetComponent<PlayerStats>();
 
-        // Si por error hay un Rigidbody residual, lo hacemos cinemático
         if (TryGetComponent<Rigidbody>(out Rigidbody rb))
         {
             rb.isKinematic = true;
+        }
+
+        if (IsOwner)
+        {
+            SceneManager.sceneLoaded += AlCargarEscena;
+
+            // Si ya spawneó directamente en la escena game, ubicarlo en el SpawnPoint
+            if (SceneManager.GetActiveScene().name == "game")
+            {
+                ReposicionarEnPuntoSpawn();
+            }
+        }
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        if (IsOwner)
+        {
+            SceneManager.sceneLoaded -= AlCargarEscena;
+        }
+        base.OnNetworkDespawn();
+    }
+
+    private void AlCargarEscena(Scene escena, LoadSceneMode modo)
+    {
+        if (escena.name == "game")
+        {
+            velocidadY = 0f;
+            ReposicionarEnPuntoSpawn();
         }
     }
 
     void Update()
     {
         if (!IsOwner) return;
+
+        // No aplicar gravedad ni movimiento mientras se espera en el lobby
+        if (SceneManager.GetActiveScene().name != "game")
+        {
+            velocidadY = 0f;
+            if (animator != null) animator.SetBool("IsMoving", false);
+            return;
+        }
+
+        // Rescate automático si por latencia de carga cayó por debajo del terreno
+        if (transform.position.y < -15f)
+        {
+            velocidadY = 0f;
+            ReposicionarEnPuntoSpawn();
+            return;
+        }
 
         CapturarEntradas();
         RotarJugador();
@@ -58,7 +102,6 @@ public class MovimientoPlayer : NetworkBehaviour
             if (Keyboard.current.dKey.isPressed) inputRotacion += 1f;
         }
 
-        // Soporte secundario para Gamepad
         if (Gamepad.current != null && moveX == 0f && moveZ == 0f)
         {
             Vector2 leftStick = Gamepad.current.leftStick.ReadValue();
@@ -73,16 +116,14 @@ public class MovimientoPlayer : NetworkBehaviour
     {
         if (controller.isGrounded && velocidadY < 0)
         {
-            velocidadY = -2f; // Mantener pegado al suelo
+            velocidadY = -2f;
         }
 
         velocidadY += gravedad * Time.deltaTime;
 
-        // Obtener el multiplicador según el rango actual (Novato x1, Caballero x1.15, Guerrero x1.30)
         float multiplicadorRango = (misStats != null) ? misStats.GetMultiplicadorVelocidad() : 1f;
         float velocidadActual = speed * multiplicadorRango;
 
-        // Dirección local según la rotación actual
         Vector3 moveDirection = (transform.forward * inputMovimiento.y + transform.right * inputMovimiento.x);
         Vector3 desplazamiento = (moveDirection * velocidadActual) + (Vector3.up * velocidadY);
 
@@ -101,9 +142,24 @@ public class MovimientoPlayer : NetworkBehaviour
     {
         if (animator == null) return;
 
-        // Se considera en movimiento si hay input direccional o rotación activa
         bool enMovimiento = inputMovimiento.sqrMagnitude > 0.01f || Mathf.Abs(inputRotacion) > 0.01f;
-
         animator.SetBool("IsMoving", enMovimiento);
+    }
+
+    private void ReposicionarEnPuntoSpawn()
+    {
+        if (controller != null) controller.enabled = false;
+
+        GameObject puntoSpawn = GameObject.Find("SpawnPoint");
+        if (puntoSpawn != null)
+        {
+            transform.position = puntoSpawn.transform.position;
+        }
+        else
+        {
+            transform.position = new Vector3(transform.position.x, 5f, transform.position.z);
+        }
+
+        if (controller != null) controller.enabled = true;
     }
 }

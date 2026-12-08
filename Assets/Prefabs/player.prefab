@@ -1189,7 +1189,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2032590903
+  GlobalObjectIdHash: 259907900
   InScenePlacedSourceGlobalObjectIdHash: 2032590903
   DeferredDespawnTick: 0
   Ownership: 1
@@ -1226,7 +1226,7 @@ MonoBehaviour:
   RotationMaxInterpolationTime: 0.1
   ScaleLerpSmoothing: 1
   ScaleMaxInterpolationTime: 0.1
-  AuthorityMode: 0
+  AuthorityMode: 1
   TickSyncChildren: 0
   UseUnreliableDeltas: 0
   SyncPositionX: 1
@@ -1286,7 +1286,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   colorParaHost: {r: 0, g: 0, b: 1, a: 1}
   colorParaCliente: {r: 1, g: 0, b: 0, a: 1}
-  playerRenderer: {fileID: 4572565680827775763}
+  playerRenderer: {fileID: 5258115841383844891}
 --- !u!114 &8873036592974153882
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2756,6 +2756,18 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5431595978388659040, guid: 61accab564420b34593b4bbd7ecbe548, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5431595978388659040, guid: 61accab564420b34593b4bbd7ecbe548, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5431595978388659040, guid: 61accab564420b34593b4bbd7ecbe548, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -2770,6 +2782,11 @@ PrefabInstance:
 --- !u!4 &1209191742817943163 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5431595978388659040, guid: 61accab564420b34593b4bbd7ecbe548, type: 3}
+  m_PrefabInstance: {fileID: 6604263563889763611}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &5258115841383844891 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7827367444883855104, guid: 61accab564420b34593b4bbd7ecbe548, type: 3}
   m_PrefabInstance: {fileID: 6604263563889763611}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &6642167082413261552 stripped

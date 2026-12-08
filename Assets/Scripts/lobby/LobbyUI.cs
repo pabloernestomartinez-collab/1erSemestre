@@ -17,7 +17,6 @@ public class LobbyUI : MonoBehaviour
     [SerializeField] private TMP_InputField ipInputField;
     [SerializeField] private Button botonCrearHost;
     [SerializeField] private Button botonVerificarHost;
-    [SerializeField] private Button botonUnirseCliente;
     [SerializeField] private Button botonSalir;
 
     [Header("Componentes - Panel de Espera")]
@@ -34,17 +33,14 @@ public class LobbyUI : MonoBehaviour
         hostDetectado = false;
         buscandoHost = false;
 
-        // Configuración inicial de UI
         if (ipInputField != null)
         {
             ipInputField.text = ipServidor;
             ipInputField.onValueChanged.AddListener(OnIpInputChanged);
         }
 
-        // Asignación de listeners a botones
         if (botonCrearHost != null) botonCrearHost.onClick.AddListener(OnBotonCrearHostClicked);
         if (botonVerificarHost != null) botonVerificarHost.onClick.AddListener(OnBotonVerificarHostClicked);
-        if (botonUnirseCliente != null) botonUnirseCliente.onClick.AddListener(OnBotonUnirseClienteClicked);
         if (botonEmpezarJuego != null) botonEmpezarJuego.onClick.AddListener(OnBotonEmpezarJuegoClicked);
         if (botonSalir != null) botonSalir.onClick.AddListener(OnBotonSalirClicked);
 
@@ -81,7 +77,6 @@ public class LobbyUI : MonoBehaviour
 
     private void Update()
     {
-        // Actualiza dinámicamente la información del lobby de espera cuando está activo
         if (panelLobbyEspera != null && panelLobbyEspera.activeSelf && NetworkManager.Singleton != null)
         {
             int cantidadJugadores = NetworkManager.Singleton.ConnectedClients.Count;
@@ -143,20 +138,9 @@ public class LobbyUI : MonoBehaviour
 
     private void OnBotonVerificarHostClicked()
     {
-        StartCoroutine(ComprobarSiExisteHost());
-    }
-
-    private void OnBotonUnirseClienteClicked()
-    {
-        ConfigurarIpTransporte(ipServidor);
-        if (NetworkManager.Singleton.StartClient())
+        if (!buscandoHost)
         {
-            ActualizarEstadoTexto("Entrando como cliente...");
-            MostrarPanelLobbyEspera();
-        }
-        else
-        {
-            ActualizarEstadoTexto("Error al conectar como cliente.");
+            StartCoroutine(ComprobarSiExisteHost());
         }
     }
 
@@ -183,6 +167,7 @@ public class LobbyUI : MonoBehaviour
             buscandoHost = false;
             ActualizarEstadoTexto("¡Conectado exitosamente al Lobby!");
             ActualizarVisibilidadBotonesCliente();
+            MostrarPanelLobbyEspera();
         }
     }
 
@@ -238,6 +223,7 @@ public class LobbyUI : MonoBehaviour
                 buscandoHost = false;
                 ActualizarEstadoTexto("¡Host encontrado! Entrando...");
                 ActualizarVisibilidadBotonesCliente();
+                MostrarPanelLobbyEspera();
                 yield break;
             }
 
@@ -296,11 +282,6 @@ public class LobbyUI : MonoBehaviour
         if (botonVerificarHost != null)
         {
             botonVerificarHost.gameObject.SetActive(!hostDetectado && !buscandoHost);
-        }
-
-        if (botonUnirseCliente != null)
-        {
-            botonUnirseCliente.gameObject.SetActive(hostDetectado && !buscandoHost);
         }
     }
 
