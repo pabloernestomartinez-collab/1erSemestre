@@ -16,13 +16,9 @@ public class PlayerStats : NetworkBehaviour
     public NetworkVariable<int> sabiduria = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<int> puntuacion = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<int> danioMeleeJugador = new NetworkVariable<int>(10, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-    
+
     [Header("Debug / Pruebas")]
     public NetworkVariable<bool> modoDios = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-    
-    [Header("Bonificaciones de Vida al Subir de Rango")]
-    [SerializeField] private int bonoVidaCaballero = 50; // Pasa de 100 a 150 HP
-    [SerializeField] private int bonoVidaGuerrero = 100; // Pasa de 150 a 250 HP
 
     [Header("Posesión de Armas (Booleanos)")]
     public NetworkVariable<bool> tieneEspada = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -45,6 +41,7 @@ public class PlayerStats : NetworkBehaviour
 
     private void NotificarCambioStatsInt(int oldVal, int newVal) => OnStatsChanged?.Invoke();
     private void NotificarCambioStatsBool(bool oldVal, bool newVal) => OnStatsChanged?.Invoke();
+
     [Header("Bonificaciones de Velocidad al Subir de Rango")]
     [SerializeField] private float multVelocidadCaballero = 1.15f; // +15% más rápido en Caballero
     [SerializeField] private float multVelocidadGuerrero = 1.30f;  // +30% más rápido en Guerrero
@@ -57,6 +54,7 @@ public class PlayerStats : NetworkBehaviour
         if (pts >= 100) return multVelocidadCaballero;
         return 1f; // Novato (velocidad base normal)
     }
+
     public override void OnNetworkSpawn()
     {
         puntosVida.OnValueChanged += NotificarCambioStatsInt;
@@ -64,7 +62,7 @@ public class PlayerStats : NetworkBehaviour
         oro.OnValueChanged += NotificarCambioStatsInt;
         hierba.OnValueChanged += NotificarCambioStatsInt;
         sabiduria.OnValueChanged += NotificarCambioStatsInt;
-        puntuacion.OnValueChanged += OnPuntuacionCambiada; // Escuchamos cambios de puntuación
+        puntuacion.OnValueChanged += OnPuntuacionCambiada;
         danioMeleeJugador.OnValueChanged += NotificarCambioStatsInt;
 
         tieneEspada.OnValueChanged += NotificarCambioStatsBool;
@@ -77,6 +75,7 @@ public class PlayerStats : NetworkBehaviour
         if (IsServer)
         {
             rangoAlcanzadoServidor = 1;
+            puntosVidaMax.Value = 100;
             tieneHueso.Value = true;
             cantidadHuesos.Value = 1;
         }
@@ -110,32 +109,26 @@ public class PlayerStats : NetworkBehaviour
 
     private void OnPuntuacionCambiada(int oldVal, int newVal)
     {
-        // En el servidor, verificamos si el jugador subió de rango para aplicar mejoras
         if (IsServer && !estaMuerto)
         {
             VerificarAscensoDeRango(newVal);
         }
 
-        // Notificar a la UI local
         OnStatsChanged?.Invoke();
     }
 
     private void VerificarAscensoDeRango(int ptsActuales)
     {
-        // Ascenso a Caballero (100+ pts)
+        // Ascenso a Caballero (100+ pts) - sin modificar vida máxima ni curar
         if (ptsActuales >= 100 && rangoAlcanzadoServidor < 2)
         {
             rangoAlcanzadoServidor = 2;
-            puntosVidaMax.Value += bonoVidaCaballero;
-            puntosVida.Value = puntosVidaMax.Value; // Curación completa al nuevo máximo
         }
 
-        // Ascenso a Guerrero (200+ pts)
+        // Ascenso a Guerrero (200+ pts) - sin modificar vida máxima ni curar
         if (ptsActuales >= 200 && rangoAlcanzadoServidor < 3)
         {
             rangoAlcanzadoServidor = 3;
-            puntosVidaMax.Value += bonoVidaGuerrero;
-            puntosVida.Value = puntosVidaMax.Value; // Curación completa al nuevo máximo
         }
     }
 
@@ -172,7 +165,6 @@ public class PlayerStats : NetworkBehaviour
     {
         modoDios.Value = !modoDios.Value;
 
-        // Si se activa, también restaura toda la vida actual al máximo
         if (modoDios.Value)
         {
             puntosVida.Value = puntosVidaMax.Value;
@@ -213,7 +205,6 @@ public class PlayerStats : NetworkBehaviour
     // --- Métodos de Daño y Puntos ---
     public void RecibirDanio(int danio)
     {
-        // Si no es el servidor, ya murió, o tiene el Modo Dios activo, ignora el daño
         if (!IsServer || estaMuerto || modoDios.Value) return;
 
         puntosVida.Value = Mathf.Max(0, puntosVida.Value - danio);
@@ -316,5 +307,4 @@ public class PlayerStats : NetworkBehaviour
             }
         }
     }
-
 }
